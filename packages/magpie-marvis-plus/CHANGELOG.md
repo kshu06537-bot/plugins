@@ -3,6 +3,13 @@
 只记录 `magpie-marvis-plus` 自身的变化；上游来源与许可证见
 [UPSTREAM.md](./UPSTREAM.md) 和 [NOTICE.md](./NOTICE.md)。
 
+## 0.3.7 — 2026-12-01
+
+- 修复 IPv4-mapped IPv6 的十六进制写法绕过图片私网检查
+- 非流式成功响应保留 `application/json`，不再误标成 SSE
+- 从本机 Marvis 导入时，普通 `guid=` 值可以正确复用
+- 增加三项回归测试，避免安全与协议修复回退
+
 ## 0.3.6 — 2026-11-17
 
 - 修复请求头大小写合并：magpie 传入的 `user-agent` 不再与 Marvis 官方 UA 拼成一条，

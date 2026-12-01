@@ -208,7 +208,17 @@ test("明确不可用模型不会先下载图片", async () => {
 })
 
 test("loopback / 私网 / 云元数据地址在出网前拦截", async () => {
-  for (const url of ["http://127.0.0.1/a.png", "http://169.254.169.254/latest/meta-data", "http://10.0.0.5/a.png", "http://192.168.1.1/a.png", "http://[::1]/a.png"]) {
+  for (const url of [
+    "http://127.0.0.1/a.png",
+    "http://169.254.169.254/latest/meta-data",
+    "http://10.0.0.5/a.png",
+    "http://192.168.1.1/a.png",
+    "http://[::1]/a.png",
+    "http://[::ffff:127.0.0.1]/a.png",
+    "http://[::ffff:7f00:1]/a.png",
+    "http://[0:0:0:0:0:ffff:c0a8:101]/a.png",
+    "http://[::ffff:a9fe:a9fe]/latest/meta-data",
+  ]) {
     const calls = []
     await assert.rejects(
       () => normalizeMessages(

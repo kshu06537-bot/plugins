@@ -79,8 +79,8 @@ function isPrivateIp(ip) {
     const lower = ip.toLowerCase()
     if (lower === "::1" || lower === "::") return true
     if (lower.startsWith("fe80:") || lower.startsWith("fc") || lower.startsWith("fd")) return true
-    const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
-    if (mapped) return isPrivateIp(mapped[1])
+    const mapped = mappedIpv4(lower)
+    if (mapped) return isPrivateIp(mapped)
     return false
   }
   const parts = ip.split(".").map(Number)
@@ -96,6 +96,31 @@ function isPrivateIp(ip) {
   if (a === 203 && b === 0) return true
   if (a >= 224) return true // 组播 / 保留
   return false
+}
+
+/** 把 IPv4-mapped IPv6（点分或十六进制形式）还原成点分 IPv4。 */
+function mappedIpv4(ip) {
+  const dotted = ip.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/)
+  if (dotted) return dotted[1]
+
+  const halves = ip.split("::")
+  if (halves.length > 2) return null
+  let groups
+  if (halves.length === 2) {
+    const left = halves[0] ? halves[0].split(":") : []
+    const right = halves[1] ? halves[1].split(":") : []
+    const missing = 8 - left.length - right.length
+    if (missing < 0) return null
+    groups = [...left, ...Array(missing).fill("0"), ...right]
+  } else {
+    groups = ip.split(":")
+  }
+  if (groups.length !== 8 || groups.some((group) => !/^[0-9a-f]{1,4}$/i.test(group))) return null
+  if (!groups.slice(0, 5).every((group) => group === "0") || Number.parseInt(groups[5], 16) !== 0xffff) return null
+
+  const high = Number.parseInt(groups[6], 16)
+  const low = Number.parseInt(groups[7], 16)
+  return [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".")
 }
 
 async function assertPublicHttpUrl(parsed, lookupImpl) {

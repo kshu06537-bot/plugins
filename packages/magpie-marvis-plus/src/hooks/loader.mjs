@@ -156,10 +156,10 @@ function withCompatibilityPreamble(bodyString) {
   return changed ? JSON.stringify({ ...json, messages }) : ""
 }
 
-/** 成功响应统一 content-type（上游流式可能回 text/plain，但 body 是 SSE） */
-function successResponse(response) {
+/** 仅对请求声明为流式的成功响应统一 content-type（上游流式可能回 text/plain，但 body 是 SSE） */
+function successResponse(response, streaming = false) {
   const ct = response.headers.get("content-type") ?? ""
-  if (response.body && !/event-stream/i.test(ct)) {
+  if (streaming && response.body && !/event-stream/i.test(ct)) {
     const headers = new Headers(response.headers)
     headers.set("content-type", "text/event-stream; charset=utf-8")
     return new Response(response.body, { status: response.status, headers })
@@ -269,6 +269,7 @@ export function loaderHook() {
         // ⚠ 旧路由里模型 ID 是数组下标 `"0"…"7"`，上游只认槽位名。
         //   在这里做一次归一，旧路由不改配置也能继续用。
         let body = init?.body
+        let streaming = false
         /** @type {string | null} 命中「明确不可用」名单的模型 ID */
         let unavailableModel = null
         if (typeof body === "string") {
@@ -280,6 +281,7 @@ export function loaderHook() {
           }
           if (json && typeof json === "object") {
             let changed = false
+            streaming = json.stream === true
             const canonical = canonicalModelId(json.model)
             if (canonical !== json.model) {
               json.model = canonical
@@ -343,7 +345,7 @@ export function loaderHook() {
         }
 
         if (response.ok) {
-          return successResponse(response)
+          return successResponse(response, streaming)
         }
 
         // —— 错误分流：只读 **错误** 的 body（成功响应绝不读，见文件头 ⚠）——
@@ -400,7 +402,7 @@ export function loaderHook() {
             delete retryHeaders["Content-Encoding"]
             try {
               const retried = await fetch(url, { ...init, body: retryBody, headers: retryHeaders })
-              if (retried.ok) return successResponse(retried)
+              if (retried.ok) return successResponse(retried, streaming)
             } catch {
               /* 重试失败就继续返回原来的内容过滤提示 */
             }

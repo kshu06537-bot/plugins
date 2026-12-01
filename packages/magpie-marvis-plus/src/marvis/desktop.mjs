@@ -211,6 +211,10 @@ export async function importFromDesktop() {
  * 从内存文本里抠登录态。
  * @param {string} text
  */
+function memoryGuid(text) {
+  return /\bguid=([0-9a-fA-F]{32})/.exec(text)?.[1]?.toLowerCase()
+}
+
 export function parseLoginState(text) {
   if (!text) return null
   const guid = deviceGuid()
@@ -222,13 +226,12 @@ export function parseLoginState(text) {
   let m = cookie.exec(text)
   if (m) {
     const expire = /access_token_expire_time=(\d{10})/.exec(text)
-    const memGuid = /guid=([0-9a-fA-F]{32})/.exec(text)
     return {
       openid: m[1],
       accessToken: m[2],
       refreshToken: m[3] || undefined,
       loginType: /^WX/i.test(m[4] ?? "") ? "2" : "1",
-      guid: memGuid ? memGuid[1].toLowerCase() : guid,
+      guid: memoryGuid(text) ?? guid,
       // cookie 里带 logintype，拿不到真实 expires_in 时按登录方式兜底
       // （微信只有 2 小时，共用 30 天会让微信账号 2 小时后 401）
       expiresAt: expire
@@ -238,7 +241,7 @@ export function parseLoginState(text) {
   }
 
   // 形态 2：`"openid":"...","accessToken":"..."` 结构化串
-  const json = /"openid"\s*:\s*"([0-9A-Fa-f]{16,64})"[\s\S]{0,600}?"accessToken"\s*:\s*"([^"]+)"/
+  const json = /"openid"\s*:\s*"([0-9A-Fa-f]{16,64})"[\s\S]{0,600}?"accessToken"\s*:\s*"([^"]+)"/;
   m = json.exec(text)
   if (m) {
     const rt = /"refreshToken"\s*:\s*"([^"]+)"/.exec(text)

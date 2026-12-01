@@ -166,6 +166,39 @@ test("显示名 deepseek-v4-1-flash-261017 → 归一成 main-auto 后正常出�
   }
 })
 
+test("stream:false 成功响应保留 application/json，不误标成 SSE", async () => {
+  const s = stubFetch(() => upstreamOk())
+  try {
+    const req = requestFor("deepseek-v4-1-flash-261017", false)
+    const res = await (await loaderOf()).fetch(req.url, req.init)
+    assert.equal(res.status, 200)
+    assert.match(res.headers.get("content-type") ?? "", /^application\/json\b/i)
+    assert.doesNotMatch(res.headers.get("content-type") ?? "", /event-stream/i)
+    assert.equal((await res.json()).choices[0].message.content, "pong")
+  } finally {
+    s.restore()
+  }
+})
+
+test("stream:true 上游 text/plain SSE 响应仍归一为 event-stream", async () => {
+  const s = stubFetch(
+    () =>
+      new Response("data: {\"choices\":[]}\n\n", {
+        status: 200,
+        headers: { "content-type": "text/plain" },
+      }),
+  )
+  try {
+    const req = requestFor("deepseek-v4-1-flash-261017", true)
+    const res = await (await loaderOf()).fetch(req.url, req.init)
+    assert.equal(res.status, 200)
+    assert.match(res.headers.get("content-type") ?? "", /^text\/event-stream\b/i)
+    assert.match(await res.text(), /^data:/)
+  } finally {
+    s.restore()
+  }
+})
+
 test("旧数字下标 0 → main-auto 正常出网（旧路由不作废）", async () => {
   const s = stubFetch(() => upstreamOk())
   try {

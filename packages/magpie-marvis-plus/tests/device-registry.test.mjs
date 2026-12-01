@@ -7,6 +7,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 
 import { createDeviceRegistry, newDeviceGuid, stateOfUrl } from "../src/marvis/device.mjs"
+import { parseLoginState } from "../src/marvis/desktop.mjs"
 
 test("newDeviceGuid 是 32 位小写 hex，且每次不同", () => {
   const a = newDeviceGuid()
@@ -45,4 +46,10 @@ test("stateOfUrl：能取 state，坏 URL 返回空串", () => {
   assert.equal(stateOfUrl("https://x/cb?code=1&state=31.117"), "31.117")
   assert.equal(stateOfUrl("https://x/cb?code=1"), "")
   assert.equal(stateOfUrl("not a url"), "")
+})
+
+test("parseLoginState 优先使用内存里的普通 guid= 值", () => {
+  const guid = "0123456789abcdef0123456789abcdef"
+  const text = `openid=fedcba9876543210; accesstoken=fake-access-token; refreshtoken=fake-refresh; logintype=QC; guid=${guid}`
+  assert.equal(parseLoginState(text)?.guid, guid)
 })

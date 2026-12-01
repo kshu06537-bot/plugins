@@ -1,6 +1,6 @@
 {
   "name": "magpie-marvis-plus",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Independent, GitHub-distributed magpie provider plugin for Tencent Marvis: DeepSeek V4.1 Flash routes, DeepSeek V4 Flash, Claude Opus/Sonnet 4.6, GPT-5.4, Hy3 and HY Vision through the Marvis model gateway — no API key to paste, sign in with QQ or WeChat.",
   "type": "module",
   "main": "./index.mjs",
