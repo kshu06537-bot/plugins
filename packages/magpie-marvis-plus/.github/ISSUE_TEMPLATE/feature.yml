@@ -1,0 +1,40 @@
+name: 功能请求
+description: 提出新能力、兼容性或工作流改进
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: 先描述实际使用障碍，不只写实现方案。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 预期交互、配置或兼容行为是什么？
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 已考虑的替代方案
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: compatibility
+    attributes:
+      label: 兼容性
+      options:
+        - label: 这会改变现有登录态、模型名或路由配置
+          required: false
+        - label: 这需要依赖新的上游接口或第三方二进制
+          required: false
+        - label: 我愿意提交 PR，并能补充相应测试
+          required: false

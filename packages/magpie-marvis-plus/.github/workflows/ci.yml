@@ -1,0 +1,32 @@
+name: check
+
+# PR 的必需门禁：合规、语义测试、实际打包清单全部通过才允许合并。
+# 测试不是可选步骤；这里不提交、不发布，也不写默认分支。
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: 供应商插件规定
+        run: node scripts/check.mjs
+
+      - name: 语义测试
+        run: npm test
+
+      - name: 打包面预演
+        run: npm pack --dry-run
