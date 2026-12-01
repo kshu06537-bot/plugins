@@ -1,0 +1,118 @@
+name: 缺陷报告
+description: 登录、模型、图片、额度或请求链路出现可复现的问题
+title: "[Bug] "
+labels:
+  - bug
+  - needs-info
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先删除 token、Cookie、openid、完整登录回调、提示词和文件内容。
+        安全问题请使用仓库的私密漏洞报告入口。
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 发生了什么，期望是什么？
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最小复现步骤
+      placeholder: |
+        1. 在 magpie 中添加腾讯 Marvis Plus
+        2. 选择某个模型
+        3. 发送一条最小消息
+        4. 得到错误……
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - WSL
+        - NAS / Docker
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: magpie-version
+    attributes:
+      label: magpie 版本
+      description: 可在 magpie 设置或关于页面查看。
+    validations:
+      required: true
+
+  - type: dropdown
+    id: client
+    attributes:
+      label: 使用的客户端
+      options:
+        - Codex
+        - Claude Code
+        - OpenCode
+        - DeepSeek Harness
+        - Cursor
+        - 其他
+    validations:
+      required: true
+
+  - type: dropdown
+    id: login
+    attributes:
+      label: 登录方式
+      options:
+        - QQ 隔离浏览器登录
+        - 微信隔离浏览器登录
+        - 从本机 Marvis 导入
+        - QQ 粘贴回调
+        - 微信粘贴回调
+        - 不确定
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: 模型与上游槽位
+      description: 填写界面显示的模型名；知道上游槽位时也可一起填写。
+      placeholder: deepseek-v4-1-flash-261017 / main-auto
+    validations:
+      required: true
+
+  - type: input
+    id: status
+    attributes:
+      label: HTTP 状态与错误码
+      placeholder: HTTP 403，4100406
+    validations:
+      required: false
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 脱敏诊断
+      description: 只粘贴必要片段，并再次确认没有凭据或个人信息。
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，并确认不是重复问题
+          required: true
+        - label: 我已移除 token、Cookie、openid、完整登录回调和其他敏感信息
+          required: true
